@@ -15,14 +15,11 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
@@ -128,17 +125,6 @@ public final class Clickable implements Comparable<Clickable>, ClickableLike{
 		return new ClickableBuilder(itemStack).actionGeneral(action);
 	}
 
-	/**
-	 * Creates a clickable builder
-	 * @return builder
-	 * @deprecated Use {@link #builder(Material)}
-	 */
-	@NotNull
-	@Deprecated(forRemoval = true)
-	@ApiStatus.ScheduledForRemoval(inVersion = "1.2.0")
-	public static ClickableBuilder builder(){
-		return builder(Material.AIR);
-	}
 
 	/**
 	 * Creates a clickable builder with given item stack as icon
@@ -160,32 +146,10 @@ public final class Clickable implements Comparable<Clickable>, ClickableLike{
 		return new ClickableBuilder(new ItemStack(material));
 	}
 
-	/**
-	 * Creates a clickable builder with given item stack as a material
-	 * @param material material
-	 * @param meta meta-consumer, to edit meta when item stack is created
-	 * @return builder
-	 */
-	@NotNull
-	public static ClickableBuilder builder(@NotNull Material material, Consumer<ItemMeta> meta){
-		ItemStack itemStack1 = new ItemStack(material);
-		itemStack1.editMeta(meta);
-		return new ClickableBuilder(itemStack1);
-	}
-
-	/**
-	 * Creates a clickable builder with given item stack as material.
-	 * @param material material
-	 * @param meta meta
-	 * @param type the type of item meta
-	 * @return clickable
-	 * @param <Meta> the type of item meta
-	 */
-	@NotNull
- 	public static <Meta extends ItemMeta> ClickableBuilder builder(@NotNull Material material, @NotNull Consumer<Meta> meta, @NotNull Class<Meta> type){
-		ItemStack itemStack1 = new ItemStack(material);
-		itemStack1.editMeta(type, meta);
-		return new ClickableBuilder(itemStack1);
+	public static ClickableBuilder builder(@NotNull Material material, Consumer<ItemStack> itemEdit){
+		ItemStack itemStack = ItemStack.of(material);
+		itemEdit.accept(itemStack);
+		return new ClickableBuilder(itemStack);
 	}
 
 	/**
@@ -195,13 +159,9 @@ public final class Clickable implements Comparable<Clickable>, ClickableLike{
 		if (itemStack.getType()==Material.AIR){
 			return;
 		}
-		ItemMeta meta = itemStack.getItemMeta();
-		if (meta == null){
-			meta = Bukkit.getItemFactory().getItemMeta(itemStack.getType());
-		}
-		PersistentDataContainer container = meta.getPersistentDataContainer();
-		container.set(ITEM_KEY, PersistentDataType.INTEGER, id);
-		itemStack.setItemMeta(meta);
+		itemStack.editPersistentDataContainer(pdc->{
+			pdc.set(ITEM_KEY, PersistentDataType.INTEGER, id);
+		});
 	}
 
 	/**

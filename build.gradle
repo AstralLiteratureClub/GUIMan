@@ -1,11 +1,11 @@
 plugins {
     id 'java'
     id 'maven-publish'
-    id("io.papermc.paperweight.userdev") version "2.0.0-beta.17"
+    id("io.papermc.paperweight.userdev") version "2.0.0-beta.21"
 }
 
 group = 'bet.astral'
-version = '1.3.2-3'
+version = '1.3.3'
 
 repositories {
     mavenCentral()
@@ -21,21 +21,21 @@ repositories {
 
 }
 
-var serverVersion = "1.21.11"
+var serverVersion = "26.3.build.253-stable"
 
 dependencies {
     compileOnly 'com.github.AstralLiteratureClub:MoreForJava:-SNAPSHOT'
-    compileOnly 'com.github.AstralLiteratureClub:MessageManager:2.5.0'
+    compileOnly 'com.github.AstralLiteratureClub:MessageManager:2.5.1-9'
 
-    compileOnly 'org.projectlombok:lombok:1.18.32'
-    annotationProcessor 'org.projectlombok:lombok:1.18.32'
+    compileOnly 'org.projectlombok:lombok:1.18.48'
+    annotationProcessor 'org.projectlombok:lombok:1.18.48'
 
-    paperweight.paperDevBundle(serverVersion + "-R0.1-SNAPSHOT")
+    paperweight.paperDevBundle(serverVersion)
 }
 
 
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+    toolchain.languageVersion.set(JavaLanguageVersion.of(25))
 }
 
 publishing {

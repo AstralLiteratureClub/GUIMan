@@ -2,15 +2,17 @@ package bet.astral.signman.wrapped;
 
 import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandlerContext;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import lombok.Getter;
 import net.minecraft.network.protocol.Packet;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 public class PacketHandler extends ChannelDuplexHandler {
@@ -28,25 +30,27 @@ public class PacketHandler extends ChannelDuplexHandler {
 	}
 
 	public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
-		if (!(msg instanceof Packet<?> packet)) { // Utilize Java 17 features for pattern matching; Only intercept Packet Data
+		if (!(msg instanceof Packet<?> packet)) {
 			super.channelRead(ctx, msg);
 			return;
 		}
 
 		Predicate<Packet<?>> handler = PACKET_HANDLERS.get(p.getUniqueId());
 		if (handler != null) {
-			BukkitRunnable runnable = new BukkitRunnable() {
-				public void run() {
-					boolean success = handler.test(packet); // Check to make sure that the predicate works
-					if (success)
-						PACKET_HANDLERS.remove(p.getUniqueId()); // If successful, remove the packet handler
-				}
+			Consumer<ScheduledTask> task = t->{
+				boolean success = handler.test(packet);
+				if (success)
+					PACKET_HANDLERS.remove(p.getUniqueId());
 			};
-			if (async()) {
-				runnable.runTaskAsynchronously(getPlugin());
+			if (async){
+				Bukkit.getAsyncScheduler()
+						.runNow(plugin,
+								task
+								);
 			} else {
-				runnable.runTask(getPlugin());
+				p.getScheduler().run(plugin, task, null);
 			}
+			PacketInjector.removeInjector(p);
 		}
 
 		super.channelRead(ctx, msg); // Perform default actions done by the duplex handler

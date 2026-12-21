@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.entity.SignTextSlot;
 import org.bukkit.*;
 import org.bukkit.block.Sign;
 import org.bukkit.block.data.BlockData;
@@ -30,7 +31,7 @@ import java.util.List;
 public class PacketInjector {
 	private final JavaPlugin plugin;
 	private final boolean async;
-	private final NamespacedKey key;
+	private static NamespacedKey key;
 
 	public PacketInjector(JavaPlugin plugin, boolean async) {
 		this.plugin = plugin;
@@ -47,7 +48,7 @@ public class PacketInjector {
 		channel.pipeline().addAfter("decoder", key.toString(), new PacketHandler(plugin, async, player));
 	}
 
-	public void removeInjector(Player player) {
+	public static void removeInjector(Player player) {
 		ServerPlayer serverPlayer = ((CraftPlayer) player).getHandle();
 		Channel channel = serverPlayer.connection.connection.channel;
 
@@ -113,7 +114,7 @@ public class PacketInjector {
 			gui.getOpenConsumer().accept(player);
 		}
 
-		BlockPos pos = CraftLocation.toBlockPosition(location);
+		BlockPos pos = CraftLocation.toBlockPos(location);
 		ServerPlayer serverPlayer = ((CraftPlayer) player).getHandle();
 
 		Material blockType = gui.getMaterial().getMaterial(gui.getSignSize());
@@ -132,7 +133,8 @@ public class PacketInjector {
 		player.sendBlockChange(location, blockData);
 		player.sendBlockUpdate(location, sign);
 
-		ClientboundOpenSignEditorPacket editorPacket = new ClientboundOpenSignEditorPacket(pos, true);
+		SignTextSlot slot = SignTextSlot.FRONT;
+		ClientboundOpenSignEditorPacket editorPacket = new ClientboundOpenSignEditorPacket(pos, slot);
 		serverPlayer.connection.send(editorPacket);
 
 		PacketHandler.PACKET_HANDLERS.put(player.getUniqueId(), packet-> {
@@ -147,7 +149,7 @@ public class PacketInjector {
 					player.sendBlockChange(location, location.getBlock().getBlockData());
 				});
 
-				String[] lines = signUpdatePacket.getLines();
+				String[] lines = signUpdatePacket.lines().toArray(new String[0]);
 				List<Component> components = new ArrayList<>();
 				for (String line : lines){
 					components.add(gui.getSerializer().deserialize(line));

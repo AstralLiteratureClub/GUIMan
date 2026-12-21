@@ -12,6 +12,7 @@ import bet.astral.messenger.v2.Messenger;
 import bet.astral.messenger.v2.placeholder.collection.PlaceholderCollection;
 import bet.astral.messenger.v2.placeholder.collection.PlaceholderList;
 import bet.astral.messenger.v2.translation.TranslationKey;
+import io.papermc.paper.persistence.PersistentDataContainerView;
 import lombok.AccessLevel;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
@@ -19,10 +20,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NonBlocking;
 import org.jetbrains.annotations.NotNull;
@@ -42,11 +40,6 @@ import java.util.function.Function;
  */
 @Getter
 public class InventoryGUI  {
-	@ApiStatus.ScheduledForRemoval(inVersion = "1.2.0")
-	@Deprecated(forRemoval = true)
-	public static void init(@NotNull JavaPlugin plugin){
-		GUIMan.init(plugin);
-	}
 	@Getter(AccessLevel.NONE)
 	public static final Consumer<Player> EMPTY_CONSUMER = player -> {};
 	private final Map<Player, InteractableGUI> players = new HashMap<>();
@@ -237,8 +230,7 @@ public class InventoryGUI  {
 		if (itemStack == null){
 			return Clickable.EMPTY.getId();
 		}
-		ItemMeta meta = itemStack.getItemMeta();
-		PersistentDataContainer persistentDataContainer = meta.getPersistentDataContainer();
+		PersistentDataContainerView persistentDataContainer = itemStack.getPersistentDataContainer();
 		Integer id = persistentDataContainer.get(Clickable.ITEM_KEY, PersistentDataType.INTEGER);
 		if (id == null){
 			return Clickable.EMPTY.getId();

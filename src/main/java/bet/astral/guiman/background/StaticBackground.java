@@ -21,11 +21,7 @@ public class StaticBackground extends Background{
 	 * @param clickable clickable
 	 */
 	public StaticBackground(@NotNull Material clickable) {
-		super(Clickable.builder(clickable, meta->{
-			if (!clickable.isAir()) {
-				meta.setHideTooltip(true);
-			}
-		}).build());
+		super(Clickable.builder(clickable).hideTooltip().build());
 		isEmpty = clickable.isEmpty();
 	}
 	/**

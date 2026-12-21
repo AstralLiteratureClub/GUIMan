@@ -6,16 +6,14 @@ import bet.astral.messenger.v2.Messenger;
 import bet.astral.messenger.v2.placeholder.collection.PlaceholderList;
 import bet.astral.messenger.v2.placeholder.collection.PlaceholderCollection;
 import bet.astral.messenger.v2.translation.TranslationKey;
-import bet.astral.more4j.function.consumer.TriConsumer;
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.CustomModelData;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
-import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -24,7 +22,6 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BiPredicate;
-import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -45,57 +42,12 @@ public class ClickableBuilder implements Cloneable, ClickableLike {
 	private Function<Player, PlaceholderCollection> placeholderGenerator = (p)->new PlaceholderList();
 
 	/**
-	 * Creates a new instance of clickable builder. Uses {@link Material#AIR} as the item stack display
-	 * @deprecated use {@link Clickable#builder(Material)}
-	 */
-	@Deprecated(forRemoval = true)
-	public ClickableBuilder() {
-		this.itemStack = ItemStack.of(Material.AIR);
-	}
-	/**
 	 * Creates a new instance of clickable builder.
 	 * @param itemStack item stack
 	 */
-	public ClickableBuilder(@NotNull ItemStack itemStack) {
+	ClickableBuilder(@NotNull ItemStack itemStack) {
 		this.itemStack = itemStack;
 	}
-	/**
-	 * Creates a new instance of clickable builder using given material.
-	 * @param material item
-	 * @deprecated use {@link Clickable#builder(Material)}
-	 */
-	@Deprecated(forRemoval = true)
-	public ClickableBuilder(@NotNull Material material) {
-		this.itemStack = new ItemStack(material);
-	}
-	/**
-	 * Creates a new instance of clickable builder using given material.
-	 * Provides item meta-consumer so item meta does not need to be set using {@link ItemStack}
-	 * @param material item
-	 * @deprecated use {@link Clickable#builder(Material, Consumer)}
-	 */
-	@Deprecated(forRemoval = true)
-	public ClickableBuilder(@NotNull Material material, @NotNull Consumer<ItemMeta> itemMeta){
-		itemStack = new ItemStack(material);
-		itemStack.editMeta(itemMeta);
-	}
-	/**
-	 * Creates a new instance of clickable builder using given material.
-	 * Provides item meta-consumer so item meta does not need to be set using {@link ItemStack}.
-	 * Provides {@link Meta Meta} item meta-consumer
-	 * @param material item
-	 * @deprecated use {@link Clickable#builder(Material, Consumer, Class)}
-	 */
-	@Deprecated(forRemoval = true)
-	public <Meta extends ItemMeta> ClickableBuilder(@NotNull Material material, @NotNull Consumer<Meta> meta, Class<Meta> metaClass){
-		itemStack = new ItemStack(material);
-		itemStack.editMeta(metaClass, meta);
-	}
-
-	/**
-	 * Edits item meta of item stack and adds all item flags
-	 * @return this
-	 */
 	@NotNull
 	public ClickableBuilder hideItemFlags(){
 		itemStack.addItemFlags(ItemFlag.values());
@@ -120,6 +72,20 @@ public class ClickableBuilder implements Cloneable, ClickableLike {
 	public ClickableBuilder hideDurability() {
 		itemStack.setData(DataComponentTypes.UNBREAKABLE);
 		itemStack.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
+		return this;
+	}
+
+	public ClickableBuilder showGlint() {
+		itemStack.setData(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true);
+		return this;
+	}
+	public ClickableBuilder hideGlint() {
+		itemStack.setData(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, false);
+		return this;
+	}
+
+	public ClickableBuilder customModelData(CustomModelData customModelData){
+		itemStack.setData(DataComponentTypes.CUSTOM_MODEL_DATA, customModelData);
 		return this;
 	}
 
@@ -207,52 +173,6 @@ public class ClickableBuilder implements Cloneable, ClickableLike {
 	}
 
 	/**
-	 * Makes the displayed item to the given item stack
-	 * @param material material
-	 * @param meta item meta
-	 * @return this
-	 * @deprecated Use {@link Clickable#builder(Material, Consumer)}
-	 */
-	@Deprecated(forRemoval = true)
-	@NotNull
-	public ClickableBuilder item(@NotNull Material material, @NotNull Consumer<ItemMeta> meta) {
-		this.itemStack = ItemStack.of(material);
-		itemStack.editMeta(meta);
-		return this;
-	}
-
-	/**
-	 * Makes the displayed item to the given item stack, gives consumer of item meta of given class type
-	 * @param material material
-	 * @param meta meta
-	 * @param metaClass meta class type
-	 * @return this
-	 * @param <Meta> Item meta-type
-	 * @deprecated Use {@link Clickable#builder(Material, Consumer, Class)}
-	 */
-	@Deprecated(forRemoval = true)
-	@NotNull
-	public <Meta extends ItemMeta> ClickableBuilder item(@NotNull Material material, @NotNull Consumer<Meta> meta, Class<Meta> metaClass){
-		itemStack = new ItemStack(material);
-		itemStack.editMeta(metaClass, meta);
-		return this;
-	}
-
-	/**
-	 * Makes the displayed item to the given item stack, gives consumer meta of given item
-	 * @param material material
-	 * @param meta meta
-	 * @return this
-	 */
-	@Deprecated(forRemoval = true)
-	@NotNull
-	public ClickableBuilder item(@NotNull Material material, @NotNull ItemMeta meta) {
-		this.itemStack = ItemStack.of(material);
-		itemStack.setItemMeta(meta);
-		return this;
-	}
-
-	/**
 	 * Sets the permission to display this clickable
 	 * @param permission permission
 	 * @return this
@@ -306,23 +226,6 @@ public class ClickableBuilder implements Cloneable, ClickableLike {
 		return this;
 	}
 
-	/**
-	 * Overrides the actions for this clickable
-	 * @param actions actions
-	 * @return this
-	 */
-	@NotNull
-	@Deprecated(forRemoval = true)
-	@ApiStatus.ScheduledForRemoval(inVersion = "1.2.0")
-	public ClickableBuilder action(Map<ClickType, TriConsumer<Clickable, ItemStack, Player>> actions){
-		Map<ClickType, ClickAction> converted = new HashMap<>();
-		actions.forEach((type, clickableItemStackPlayerTriConsumer) -> {
-			ClickAction clickAction = clickContext -> clickableItemStackPlayerTriConsumer.accept(clickContext.getClickable(), clickContext.getItemStack(), clickContext.getWho());
-			converted.put(type, clickAction);
-		});
-		this.actions = converted;
-		return this;
-	}
 
 	/**
 	 * Overrides the actions for this clickable
@@ -335,19 +238,7 @@ public class ClickableBuilder implements Cloneable, ClickableLike {
 		return this;
 	}
 
-	/**
-	 * Sets the click action for given click type using given action consumer
-	 * @param type type
-	 * @param action action
-	 * @return this
-	 */
-	@NotNull
-	@Deprecated(forRemoval = true)
-	@ApiStatus.ScheduledForRemoval(inVersion = "1.2.0")
-	public ClickableBuilder action(@NotNull ClickType type, @NotNull TriConsumer<Clickable, ItemStack, Player> action){
-		this.actions.put(type, (clickContext -> action.accept(clickContext.getClickable(), clickContext.getItemStack(), clickContext.getWho())));
-		return this;
-	}
+
 	/**
 	 * Sets the click action for given click type using given action consumer
 	 * @param type type
@@ -360,21 +251,6 @@ public class ClickableBuilder implements Cloneable, ClickableLike {
 		return this;
 	}
 
-	/**
-	 * Sets the click action for given click type using given action consumer
-	 * @param types click types
-	 * @param action action
-	 * @return this
-	 */
-	@NotNull
-	@Deprecated(forRemoval = true)
-	@ApiStatus.ScheduledForRemoval(inVersion = "1.2.0")
-	public ClickableBuilder action(@NotNull ClickType[] types, @NotNull TriConsumer<Clickable, ItemStack, Player> action){
-		for (ClickType clickType : types){
-			action(clickType, action);
-		}
-		return this;
-	}
 
 	/**
 	 * Sets the click action for given click type using given action consumer
@@ -389,20 +265,7 @@ public class ClickableBuilder implements Cloneable, ClickableLike {
 		}
 		return this;
 	}
-	/**
-	 * Sets the click action for given click type using given action consumer
-	 * @param types click types
-	 * @param action action
-	 * @return this
-	 */
-	@NotNull
-	@Deprecated(forRemoval = true)
-	@ApiStatus.ScheduledForRemoval(inVersion = "1.2.0")	public ClickableBuilder action(@NotNull Collection<ClickType> types, @NotNull TriConsumer<Clickable, ItemStack, Player> action){
-		for (ClickType clickType : types){
-			action(clickType, action);
-		}
-		return this;
-	}
+
 	/**
 	 * Sets the click action for given click type using given action consumer
 	 * @param types click types
@@ -423,36 +286,11 @@ public class ClickableBuilder implements Cloneable, ClickableLike {
 	 * @return this
 	 */
 	@NotNull
-	@Deprecated(forRemoval = true)
-	@ApiStatus.ScheduledForRemoval(inVersion = "1.2.0")
-	public ClickableBuilder actionAll(@NotNull TriConsumer<Clickable, ItemStack, Player> action){
-		return action(ClickType.values(), action);
-	}
-
-	/**
-	 * Sets the action for all click types to given action
-	 * @param action action
-	 * @return this
-	 */
-	@NotNull
 	public ClickableBuilder actionAll(@NotNull ClickAction action){
 		return action(ClickType.values(), action);
 	}
 
-	/**
-	 * Sets the general click types to have given action
-	 * @param action action
-	 * @return this
-	 */
-	@NotNull
-	@Deprecated(forRemoval = true)
-	public ClickableBuilder actionGeneral(@NotNull TriConsumer<Clickable, ItemStack, Player> action){
-		action(ClickType.SHIFT_LEFT, action);
-		action(ClickType.SHIFT_RIGHT, action);
-		action(ClickType.LEFT, action);
-		action(ClickType.RIGHT, action);
-		return this;
-	}
+
 	/**
 	 * Sets the general click types to have given action
 	 * @param action action
